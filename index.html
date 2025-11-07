@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>University Finder</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      transition: all 0.4s ease;
+    }
+
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #e3f2fd, #f3e5f5);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      margin: 0;
+      padding: 40px;
+      text-align: center;
+      color: #333;
+      min-height: 100vh;
+      transition: background-image 1s ease-in-out;
+    }
+
+    h1 {
+      font-size: 2.5em;
+      margin-bottom: 30px;
+      background-color: rgba(255, 255, 255, 0.8);
+      display: inline-block;
+      padding: 10px 20px;
+      border-radius: 12px;
+    }
+
+    button {
+      padding: 15px 25px;
+      margin: 10px;
+      font-size: 1.1em;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+      backdrop-filter: blur(6px);
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      opacity: 0.9;
+    }
+
+    .germany { background-color: rgba(63, 81, 181, 0.9); color: white; }
+    .usa { background-color: rgba(211, 47, 47, 0.9); color: white; }
+    .back-btn { background-color: rgba(97, 97, 97, 0.9); color: white; }
+
+    .list {
+      margin-top: 20px;
+    }
+
+    .item {
+      background: rgba(255, 255, 255, 0.85);
+      margin: 8px auto;
+      padding: 12px;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      width: 80%;
+      max-width: 500px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .item:hover {
+      background-color: rgba(240, 240, 240, 0.9);
+      transform: scale(1.02);
+    }
+
+    h3 {
+      background-color: rgba(255, 255, 255, 0.8);
+      display: inline-block;
+      padding: 10px 20px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎓 University Finder</h1>
+
+  <div id="mainMenu">
+    <button class="germany" onclick="showStates('germany')">🇩🇪 Germany</button>
+    <button class="usa" onclick="showStates('usa')">🇺🇸 USA</button>
+  </div>
+
+  <div id="stateList" class="list"></div>
+  <div id="universityList" class="list"></div>
+
+  <script>
+    const backgrounds = {
+      germany: "url('https://cdn.audleytravel.com/4009/2863/79/15988284-old-town-frankfurt.jpg')",
+      usa: "url('https://journeyz.co/wp-content/uploads/2022/02/United-States.jpg')",
+      default: "linear-gradient(135deg, #e3f2fd, #f3e5f5)"
+    };
+
+    const data = {
+      germany: {
+        "BADEN-WÜRTTENBERG": [
+          "Hochschule Aalen Technik und Wirtschaft",
+          "Esslingen Hochschule",
+          "University of Freiburg",
+          "University of Applied Sciences Offenburg",
+          "Reutlingen University",
+          "Hochschule Albstadt Sigmaringen",
+          "Universität Stuttgart",
+          "Eberhard Karls Universität Tübingen",
+          "Technische Hochschule Ulm",
+          "Universität Ulm"
+        ],
+        "BAVARIA": [
+          "OTH Amberg-Weiden",
+          "Universität Augsburg",
+          "Hochschule Coburg",
+          "Technische Hochschule Deggendorf",
+          "FAU Erlangen-Nürnberg",
+          "Technische Hochschule Ingolstadt",
+          "Hochschule Neu-Ulm",
+          "Universität Passau",
+          "Julius-Maximilians-Universität Würzburg",
+          "Technische Hochschule Würzburg-Schweinfurt"
+        ],
+        "BERLIN + BRANDENBURG": [
+          "Freie Universität Berlin",
+          "Humboldt-Universität zu Berlin",
+          "Technische Universität Berlin",
+          "BTU Cottbus-Senftenberg",
+          "Universität Potsdam"
+        ],
+        "HAMBURG": [
+          "Technische Universität Hamburg",
+          "Universität Hamburg"
+        ],
+        "HESSEN": [
+          "Technische Universität Darmstadt",
+          "Frankfurt University of Applied Sciences",
+          "Hochschule Fulda",
+          "Philipps-Universität Marburg"
+        ],
+        "MECKLENBURG VORPOMMERN": [
+          "Universität Rostock",
+          "Hochschule Stralsund"
+        ],
+        "LOWER SAXONY": [
+          "Technische Universität Braunschweig",
+          "Technische Universität Clausthal",
+          "Georg-August-Universität Göttingen",
+          "Leibniz Universität Hannover",
+          "Carl von Ossietzky Universität Oldenburg",
+          "Ostfalia University of Applied Sciences"
+        ],
+        "NORTH RHINE WESTPHALIA": [
+          "Fachhochschule Aachen",
+          "Fachhochschule Bielefeld",
+          "Ruhr-Universität Bochum",
+          "Heinrich-Heine-Universität Düsseldorf",
+          "Universität Duisburg-Essen",
+          "Technische Hochschule Köln",
+          "WWU Münster",
+          "Hochschule Bonn-Rhein-Sieg",
+          "Bergische Universität Wuppertal"
+        ],
+        "RHINELAND-PALATINATE + SAARLAND": [
+          "Technische Hochschule Bingen",
+          "Hochschule Kaiserslautern",
+          "Technische Universität Kaiserslautern",
+          "Universität Koblenz-Landau",
+          "Universität des Saarlandes",
+          "Hochschule Trier"
+        ],
+        "THURINGEN - SAXONY - SAXONY ANHALT": [
+          "Hochschule Schmalkalden",
+          "Westsächsische Hochschule Zwickau"
+        ]
+      },
+      usa: {
+        "Florida": [
+          "University of South Florida"
+        ],
+        "Missouri": [
+          "Southeast Missouri State University",
+          "Missouri State University"
+        ],
+        "Dakota": [
+          "University of South Dakota",
+          "Dakota State University",
+          "South Dakota State University",
+          "North Dakota State University"
+        ],
+        "Arkansas": [
+          "Arkansas State University"
+        ],
+        "Minnesota": [
+          "Minnesota State University Moorhead",
+          "Minnesota State University Mankato"
+        ]
+      }
+    };
+
+    function showStates(country) {
+      document.body.style.backgroundImage = backgrounds[country];
+      const mainMenu = document.getElementById("mainMenu");
+      const stateList = document.getElementById("stateList");
+      const universityList = document.getElementById("universityList");
+      mainMenu.style.display = "none";
+      stateList.innerHTML = "";
+      universityList.innerHTML = "";
+
+      const backBtn = document.createElement("button");
+      backBtn.textContent = "⬅ Back";
+      backBtn.className = "back-btn";
+      backBtn.onclick = () => {
+        document.body.style.background = backgrounds.default;
+        mainMenu.style.display = "block";
+        stateList.innerHTML = "";
+        universityList.innerHTML = "";
+      };
+      stateList.appendChild(backBtn);
+
+      Object.keys(data[country]).forEach(state => {
+        const div = document.createElement("div");
+        div.textContent = state;
+        div.className = "item";
+        div.onclick = () => showUniversities(country, state);
+        stateList.appendChild(div);
+      });
+    }
+
+    function showUniversities(country, state) {
+      const universityList = document.getElementById("universityList");
+      universityList.innerHTML = `<h3>🎓 Universities in ${state}</h3>`;
+      data[country][state].forEach(uni => {
+        const div = document.createElement("div");
+        div.textContent = uni;
+        div.className = "item";
+        universityList.appendChild(div);
+      });
+    }
+  </script>
+</body>
+</html>
